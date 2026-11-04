@@ -1,0 +1,13 @@
+---
+name: phimai
+title: phimai
+time_limit: 1.5
+memory_limit: 512
+infile: ''
+outfile: ''
+primary_language: th
+score_mode: max_subtask
+token_mode: disabled
+feedback_level: full
+public_testcases: all
+n_input: 65
