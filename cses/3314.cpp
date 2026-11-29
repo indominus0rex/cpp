@@ -8,14 +8,7 @@ int main() {
 
 	int N;
 	cin >> N;
-
-	vector<int> A(N);
-
-	for (int& x : A) 
-		cin >> x;
-	
 	
 
 	return 0;
-	
 }
