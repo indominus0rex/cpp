@@ -19,7 +19,6 @@ int main() {
 				nextmask[i].push_back(mask);
 				continue;
 			}
-
 			if (i & (1 << row)) {
 				st.push({row + 1, mask});
 			}
