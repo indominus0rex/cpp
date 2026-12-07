@@ -8,71 +8,106 @@ int main() {
 	int n, m;
 	cin >> n >> m;
 	vector<string> v(n);
-	queue<pair<int, int>> a;
-	vector<pair<int, int>> b;
+	set<pair<int, int>> ends;
+	queue<array<int, 3>> q;
+	vector<pair<int, int>> a;
 	for (int i = 0; i < n; i++) {
 		cin >> v[i];
 		for (int j = 0; j < m; j++) {
-			char c = v[i][j];
-			if (c == 'A') {
-				a.push({i, j});
+			if (v[i][j] == 'A') {
+				if (i == n - 1 || j == m - 1 || i == 0 || j == 0) {
+					cout << "YES\n";
+					cout << 0 << "\n";
+					return 0;
+				}
+				q.push({0, i, j});
 			}
-			else if (c == 'M') {
-				b.push_back({i, j});
-			}
+			else if (v[i][j] == 'M') {
+				a.push_back({i, j});
+			}	
 		}
 	}
-	//find exit
-	queue<array<int, 3>> aa;
-	aa.push({a.front().first, a.front().second, 0});
-	vector<vector<int>> dis(n + 1, vector<int>(m + 1, INT_MAX));
-	dis[aa.front()[0]][aa.front()[1]] = 0;
-	set<pair<int, int>> s;
-	while (!aa.empty()) {
-		auto [d, y, x] = aa.front();
-		aa.pop();
-		if (y == 0 || y == n - 1 || x == 0 || x == m - 1) {
-			s.insert({y, x});
-			continue;
+	vector<vector<bool>> vis(n, vector<bool>(m, false));
+	vector<vector<int>> dis(n, vector<int>(m, 0));
+	vector<vector<pair<int, int>>> pa(n, vector<pair<int, int>>(m, {-1, -1}));
+	vis[q.front()[1]][q.front()[2]] = true;
+	dis[q.front()[1]][q.front()[2]] = 0;
+	while (!q.empty()) {
+		auto [d, y, x] = q.front();
+		q.pop();
+		if (y == n - 1 || x == m - 1 || y == 0 || x == 0) {
+			ends.insert({y, x});
 		}
-		vector<pair<int, int>> dir = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
-		for (auto [dy, dx] : dir) {
-			int ny = dy + y;
-			int nx = dx + x;
-			if (ny >= n || ny < 0 || nx >= m || nx < 0) {
+		const vector<vector<int>> dir = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+		for (auto nd : dir) {
+			int ny = y + nd[0];
+			int nx = x + nd[1];
+			if (nx < 0 || nx >= m || ny < 0 || ny >= n) {
 				continue;
 			}
-			if (d + 1 < dis[ny][nx] && v[ny][nx] != '#' && v[ny][nx] != 'M') {
+			if (!vis[ny][nx] && v[ny][nx] != 'M' && v[ny][nx] != '#') {
+				vis[ny][nx] = true;
 				dis[ny][nx] = d + 1;
-				aa.push({d + 1, ny, nx});
+				pa[ny][nx] = {y, x};
+				q.push({d + 1, ny, nx});
 			}
 		}
 	}
-	//check if monster has less distance to end
-	for (auto [y, x] : b) {
-		queue<array<int, 3>> q;
-		q.push({0, y, x});
-		vector<vector<bool>> vis(n + 1, vector<int>(m + 1, false))
-		while (!q.empty() && ok) {
-			auto [d, ky, kx] = q.front();
-			q.pop();
-			if (s.find({ky, kx}) != s.end()) {
-				if (dis[ky][kx] >= d) {
-					s.erase({ky, kx});
-					continue;
-				}
+	vis.assign(n, vector<bool>(m, false));
+	for (int i = 0; i < a.size(); i++) {
+		q.push({0, a[i].first, a[i].second});
+		vis[a[i].first][a[i].second] = true;
+	}
+	while (!q.empty()) {
+		auto [d, y, x] = q.front();
+		q.pop();
+		if ((int)ends.size() > 0 && ends.find({y, x}) != ends.end()) {
+			if (d <= dis[y][x]) {
+				ends.erase({y, x});
+			}			
+		}
+		const vector<vector<int>> dir = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+		for (auto nd : dir) {
+			int ny = y + nd[0];
+			int nx = x + nd[1];
+			if (nx < 0 || nx >= m || ny < 0 || ny >= n) {
+				continue;
 			}
-			vector<pair<int, int>> dir = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
-			for (auto& [dy, dx] : dir) {
-				int ny = ky + dy;
-				int nx = kx + dx;
-				if (!vis[ny][nx] && v[ny][nx] != '#') {
-					vis[ny][nx] = true;
-					q.push({d + 1, ny, nx});
-				}
+			if (!vis[ny][nx] && v[ny][nx] != '#') {
+				vis[ny][nx] = true;
+				q.push({d + 1, ny, nx});
 			}
 		}
 	}
+	if (!ends.size()) {
+		cout << "NO\n";
+		return 0;
+	}
+	//bfs to A
+	pair<int, int> curr = *ends.begin();
+	string dir;
+	while (curr.first != -1 && curr.second != -1) {
+		pair<int, int> ncurr = pa[curr.first][curr.second];
+		int dx = ncurr.second - curr.second;
+		int dy = ncurr.first - curr.first;
+		if (dx == 1) {
+			dir += 'L';
+		}	
+		else if (dx == -1) {
+			dir += 'R';
+		}
+		else if (dy == 1) {
+			dir += 'U';
+		}
+		else if (dy == -1) {
+			dir += 'D';
+		}
+		curr = ncurr;
+	}
+	reverse(dir.begin(), dir.end());
+	cout << "YES\n";
+	cout << (int)dir.size() << "\n";
+	cout << dir << '\n';
 
 	return 0;
 }
