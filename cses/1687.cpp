@@ -7,16 +7,25 @@ int main() {
 
 	int n, m;
 	cin >> n >> m;
-	vector<vector<int>> g(n + 1);
+	const int LOG = 31;
+	vector<vector<int>> up(n + 1, vector<int>(LOG, 0));
 	for (int i = 2; i <= n; i++) {
-		int x;
-		cin >> x;
-		g[i].push_back(x);
-		g[x].push_back(i);
+		cin >> up[i][0];
+	}
+	for (int i = 1; i < LOG; i++) {
+		for (int j = 1; j <= n; j++) {
+			up[j][i] = up[up[j][i - 1]][i - 1];
+		}
 	}
 	while (m--) {
 		int x, k;
 		cin >> x >> k;
+		for (int i = 0; i < LOG; i++) {
+			if (k & (1 << i)) {
+				x = up[x][i];
+			}
+		}
+		cout << (x == 0 ? -1 : x) << '\n';
 	}
 	
 	return 0;
